@@ -37,7 +37,7 @@ class Simulation:
                  social_config: SocialConfig | None = None, social_sink=None,
                  social_policy: SocialPolicyConfig | None = None, social_policy_sink=None,
                  social_learning: SocialLearningConfig | None = None, social_learning_observer=None,
-                 nuisance=None,resource_ecology=None,resource_observer=None) -> None:
+                 nuisance=None,resource_ecology=None,resource_observer=None,dynamic_resource=None) -> None:
         self.config = config
         from config import ResourceEcologyConfig
         self.resource_ecology=resource_ecology if resource_ecology is not None else ResourceEcologyConfig()
@@ -107,7 +107,16 @@ class Simulation:
         # Named streams isolate world generation, placement, ordering, and brains.
         self.world = World.generate(config, Random(f"{seed}:world"))
         self.resource_system=None
-        if not self.resource_ecology.legacy:
+        if dynamic_resource is not None:
+            from world.dynamic_resources import DynamicResourceConfig, DynamicResourceEcology
+            if not isinstance(dynamic_resource, DynamicResourceConfig):
+                raise ValueError('dynamic_resource must be DynamicResourceConfig')
+            if dynamic_resource.interval is not None:
+                if dynamic_resource.horizon < config.max_ticks:
+                    raise ValueError('Dynamic schedule must cover configured max_ticks')
+                self.resource_system = DynamicResourceEcology(config, self.resource_ecology, dynamic_resource)
+                self.resource_system.initialize(self.world)
+        if self.resource_system is None and not self.resource_ecology.legacy:
             from world.resource_ecology import ResourceEcology
             self.resource_system=ResourceEcology(config,self.resource_ecology)
             self.resource_system.initialize(self.world)
@@ -170,7 +179,7 @@ class Simulation:
         social_config: SocialConfig | None = None, social_sink=None,
         social_policy: SocialPolicyConfig | None = None, social_policy_sink=None,
         social_learning: SocialLearningConfig | None = None, social_learning_observer=None,
-        nuisance=None,resource_ecology=None,resource_observer=None,
+        nuisance=None,resource_ecology=None,resource_observer=None,dynamic_resource=None,
     ) -> Simulation:
         settings = config if config is not None else Config()
         if seed is not None:
@@ -181,7 +190,7 @@ class Simulation:
                    social_config=social_config, social_sink=social_sink,
                    social_policy=social_policy, social_policy_sink=social_policy_sink,
                    social_learning=social_learning,social_learning_observer=social_learning_observer,nuisance=nuisance,
-                   resource_ecology=resource_ecology,resource_observer=resource_observer)
+                   resource_ecology=resource_ecology,resource_observer=resource_observer,dynamic_resource=dynamic_resource)
 
     def _new_human(self, **state):
         if self.social_config.social_memory_enabled and self.social_policy is not None and not self.social_policy.legacy:

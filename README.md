@@ -1,4 +1,4 @@
-# Artificial Civilization Simulation — v0.8.2
+# Artificial Civilization Simulation — v0.8.3
 
 A headless, standard-library-only artificial-life simulation for experiments in
 emergent behavior. v0.6 adds learned vocalization selection through a second,
@@ -15,6 +15,94 @@ whether they were heard. There are no communication rewards. Agriculture, econom
 technology, crafting, combat, culture, and civilization are not implemented.
 Renewable food is an environmental process, not farming. Higher-level phenomena
 remain research questions; there are no scripted civilization stages or outcomes.
+
+## Dynamic resource patches — v0.8.3
+
+v0.8.3 introduces one **opt-in ecological intervention**: regeneration
+productivity patches can move on an exogenous, precomputed schedule. Existing
+food/water units stay in place. The old regeneration offers, capacities and
+placement algorithm are reused; no agent, learning, reward, sensory, social
+memory, vocalization or biological rule changes. Dynamic schedules never enter
+Brain observations. Default runs and E0–E3 remain on their original paths.
+
+```python
+from config import Config, ResourceEcologyConfig
+from simulation.simulation import Simulation
+from world.dynamic_resources import DynamicResourceConfig
+
+sim = Simulation(
+    Config.evolution(brain="learning", random_seed=30, max_ticks=500),
+    resource_ecology=ResourceEcologyConfig(1.0, 0.75),
+    dynamic_resource=DynamicResourceConfig(interval=50, step_cells=2, horizon=500),
+)
+sim.step()
+```
+
+The bounded study uses D0 (actual static E2), D1/D2/D3 (changes every100/50/25
+ticks), four shared food/water patches of Chebyshev radius4, and2-cell reflected
+cardinal center steps. New weights apply **before regeneration at the transition
+tick**. The dedicated `resources:dynamic_schedule:v083` seed stream cannot
+consume existing RNG draws. Matched A/B/C use identical schedules and initial
+agents; their later trajectories and capacity-mediated supply may diverge.
+
+Primary outcomes are actual water/decision and original100-founder restricted
+mean survival through500 ticks, with separate equal-agent and attempt-normalized
+acquisition summaries. Secondary tracking and bounded recovery diagnostics do
+not assume social motivation. The unchanged C feature describes a currently
+visible remembered individual; it is not a resource-location memory. No offline
+prediction-model study or new signal meaning is added.
+
+The design is `experiments/dynamic_resource_design.json`; the actual pre-run
+source/schedule freeze is `data/dynamic_resource_v083/preregistration.json`.
+Calibration is A-only, seeds33/34,200 ticks; pilot is12 combinations at100 ticks,
+seed35. Only passing technical/viability gates permit36 primary500-tick cases
+on seeds30/31/32. No social-benefit gate, extra seeds or1000-tick sweep is used.
+Results and limitations are documented in
+[the v0.8.3 report](docs/dynamic_resource_patches_v083.md).
+
+**Completed results:** the8 A-only calibration and12 pilot cases passed; all36
+primary cases completed500 ticks without extinction. B−A and C−A actual
+water/decision and equal-agent water rates were negative in all12 matched
+condition/seed cases for each contrast. Dynamic founder-survival differences
+were mixed: the C−A penalty shrank relative to static D0 in all3 seeds, but no
+moving condition showed an all-three-seed positive founder advantage. Additional
+memory did not provide a consistent ecological benefit. Population means were
+higher in B/C while acquisition was lower, illustrating the different outcomes.
+
+State fragmentation remains high (about1.31–1.57 mean visits), and75% of fully
+followed patch changes showed no initial acquisition drop under the frozen rule.
+These are limitations to investigate, not proof of a unique cognitive cause.
+The final suite passes707 tests (681 preserved+26 new). The
+[final audit](analysis/dynamic_resource_v083/verification.json) verifies5875
+protected originals, six archived static controls, dynamic observer purity and
+all21,586 dense frames with zero food/water accounting error. Twenty final PNGs,
+raw seed/paired/window tables and the verification manifest are saved. Rendering
+repairs and the common-complete-event window display are documented separately;
+the frozen scientific analysis and primary results are unchanged.
+
+```bash
+# Fresh exclusive destinations; use the existing optional analysis environment.
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1
+mkdir -p data/dynamic_resource_v083_replay
+cp data/dynamic_resource_v083/before.json data/dynamic_resource_v083_replay/
+.venv/bin/python -m experiments.dynamic_resource_study --root data/dynamic_resource_v083_replay --phase preregister
+.venv/bin/python -m experiments.dynamic_resource_study --root data/dynamic_resource_v083_replay --phase validate
+.venv/bin/python -m experiments.dynamic_resource_study --root data/dynamic_resource_v083_replay --phase calibration
+.venv/bin/python -m experiments.dynamic_resource_analysis --root data/dynamic_resource_v083_replay --output analysis/dynamic_resource_v083_replay --phase calibration_review
+.venv/bin/python -m experiments.dynamic_resource_study --root data/dynamic_resource_v083_replay --phase pilot
+.venv/bin/python -m experiments.dynamic_resource_analysis --root data/dynamic_resource_v083_replay --output analysis/dynamic_resource_v083_replay --phase pilot_review
+.venv/bin/python -m experiments.dynamic_resource_study --root data/dynamic_resource_v083_replay --phase primary --seeds 30 31 32
+.venv/bin/python -m experiments.dynamic_resource_analysis --root data/dynamic_resource_v083_replay --output analysis/dynamic_resource_v083_replay --phase primary
+.venv/bin/python -m experiments.dynamic_resource_reporting --root data/dynamic_resource_v083_replay --output analysis/dynamic_resource_v083_replay
+.venv/bin/python -m unittest discover -s tests -q > data/dynamic_resource_v083_replay/final_tests.log 2>&1
+.venv/bin/python -m experiments.dynamic_resource_verify --root data/dynamic_resource_v083_replay --output analysis/dynamic_resource_v083_replay
+```
+
+Simulation and its observers remain standard-library-only. Analysis uses the
+existing optional numpy/pandas/matplotlib environment. Generated artifacts stay
+under `data/dynamic_resource_v083/` and `analysis/dynamic_resource_v083/` using
+the repository's git-ignore convention. Population, proximity and vocal changes
+alone establish neither cooperation nor communication or language.
 
 ## Dense future-resource measurement — v0.8.2
 
