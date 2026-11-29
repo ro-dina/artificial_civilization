@@ -163,7 +163,11 @@ class LearningBrain(PrimitiveStateEncoder):
 
     def action_values(self, body: Physiology, observation: Observation) -> tuple[float, ...]:
         """Read-only diagnostic; unseen states have all-zero values and are not stored."""
-        return tuple(self._values.get(self.physical_state(body, observation), (0.0,) * len(self.actions)))
+        return tuple(self._prediction(self.physical_state(body, observation)) or (0.0,) * len(self.actions))
+
+    def _prediction(self, state: State):
+        """Read the physical estimate without allocating or touching rows."""
+        return self._values.get(state)
 
     def physical_state(self, body: Physiology, observation: Observation, original=None) -> State:
         """Default exact legacy key; optional subclasses extend only this head."""
@@ -202,6 +206,9 @@ class LearningBrain(PrimitiveStateEncoder):
         observer = getattr(self, '_physical_observer', None)
         if observer is not None:
             old_value = values[index]
+            report_td = getattr(observer, 'physical_td', None)
+            if report_td is not None:
+                report_td(target - old_value)
         values[index] += self.learning_rate * (target - values[index])
         self.learning_updates += 1
         if observer is not None:
@@ -244,10 +251,11 @@ class LearningBrain(PrimitiveStateEncoder):
         vocal_state = self.state(body, observation)
         state = self.physical_state(body, observation, vocal_state)
         observer = getattr(self, '_physical_observer', None)
+        prediction = self._prediction(state) if observer is not None or self._pending is not None else None
         if observer is not None:
-            observer.start_state(state, state in self._values)
+            observer.start_state(state, prediction is not None)
         if self._pending is not None:
-            next_value = max(self._values.get(state, (0.0,) * len(self.actions)))
+            next_value = max(prediction) if prediction is not None else 0.0
             self._update(next_value)
         values = self._remember(state)
         self.last_exploratory = self.rng.random() < self.epsilon

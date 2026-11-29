@@ -1,0 +1,25 @@
+{
+  "version": "0.8.4",
+  "hypothesis": "Q1 makes trained X rows available across social suffixes. Water acquisition and founder survival may improve, degrade, or remain similar. Social benefit and reduced ecological penalty are separate outcomes.",
+  "architectures": {
+    "Q0": "Unchanged exact (X,Z) Q state with 256 action-vector rows, one LRU, zero priors and original TD timing.",
+    "Q1": "Q_base(X,a)+Q_residual(X,Z,a); A has base only. One 256-row LRU across tagged independent components, base touched first, then residual. Independent eviction; missing component contributes zero. No auxiliary model table.",
+    "allocation": "A uses alpha*delta on base. B/C use .5*alpha*delta per component; combined same-point increment alpha*delta up to rounding. delta=reward+gamma*max Q_combined(next actual state)-Q_combined(old state, action); terminal bootstrap zero. alpha=.2, gamma=.9, epsilon=.2. Zero initialization; no retuning."
+  },
+  "ecologies": {"E2": null, "D2": 50},
+  "modes": ["A", "B", "C"],
+  "q_capacity": 256,
+  "calibration": {"seeds": [43,44], "modes": ["A"], "ticks": 100},
+  "pilot": {"seeds": [45], "modes": ["A","B","C"], "ticks": 100},
+  "primary": {"seeds": [40,41,42], "modes": ["A","B","C"], "ticks": 500},
+  "gates": {"max_seconds": 300, "max_rss_bytes": 2000000000, "minimum_decisions": 5000,
+    "require": "Complete horizon and living population, actual outcomes/cohort records and TD accounting, finite Q/reward, valid pending transitions and row budget, matched initial bodies/RNG/world and schedule. A-only calibration additionally requires behavioral Q0/Q1 equivalence; no benefit gate."},
+  "p1": "Actual water units per actual living-agent decision including terminal turns, excluding birth-tick newborns. Also equal-agent rate, drink attempts, failed attempts and actual success per attempt.",
+  "p2": "Mean min(actual founder death tick,500) across original100 founders, alive endpoints right-censored at500.",
+  "contrasts": ["Q1-Q0 within A/B/C", "B-A within Q0/Q1", "C-B within Q0/Q1", "(Q1 B-A)-(Q0 B-A)", "(Q1 C-B)-(Q0 C-B)"],
+  "replication": "Equal ecological seeds, raw paired differences, sample SD/min/max/n/signs/missingness; no decision-level significance. Architecture and mode effects include capacity/learning/policy/population feedback.",
+  "reuse": "Count distinct X/full per agent from first visits. At actual choice after previous TD and current allocation: prior update in retained exact row (Q0) or at least one contributing component (Q1); component-specific reuse too. Cross-suffix reuse requires nonzero retained base trained by a different suffix during residence; first-full transfer further requires first lifetime visit of (X,Z).",
+  "policy_probes": "Read only. Residual magnitude L-inf before action; compare actual base versus combined greedy tie sets and selection, with exploitation-only outside-base rate separately. Pairs within same agent and X (and same B for memory); both retained full/residual rows have >=2 or >=5 visits and >=1 updates during residence, Q1 base retained. No absent rows.",
+  "replay": {"source": "v0.8.3 primary D0/D2 B/C seed30, four archived cases", "founder_ids": [0,31], "ticks": 80, "purpose": "Same chronological real X,Z/action/reward/terminal/follow-up; preserve final alive pending reward, compare learning/reuse diagnostics only. No policy rollout or invented next observation."},
+  "stop": "Validate historical Q0 and synthetic Q1, then A-only calibration, 12-case pilot and exactly36 primary500-tick cases if gates pass. No additional learners, seeds, long extensions, ecology, prediction search, or retuning."
+}

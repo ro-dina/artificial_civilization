@@ -1,4 +1,4 @@
-# Artificial Civilization Simulation — v0.8.3
+# Artificial Civilization Simulation — v0.8.4
 
 A headless, standard-library-only artificial-life simulation for experiments in
 emergent behavior. v0.6 adds learned vocalization selection through a second,
@@ -15,6 +15,48 @@ whether they were heard. There are no communication rewards. Agriculture, econom
 technology, crafting, combat, culture, and civilization are not implemented.
 Renewable food is an environmental process, not farming. Higher-level phenomena
 remain research questions; there are no scripted civilization stages or outcomes.
+
+## Physical Q state reuse — v0.8.4
+
+Select `physical_architecture="Q1"` when constructing a learning simulation
+to share a physical action-value row across compatible social observations.
+The default Q0 uses the original exact-state table. Q1 has one LRU with 256
+total rows by default. A uses original physical state X alone. B and C add
+their established social suffix as a residual. The combined estimate supplies
+the existing action selection and the next-state TD target. Both fitted
+components start at zero and split the existing TD correction equally in B/C.
+
+~~~python
+from config import Config, ResourceEcologyConfig, SocialLearningConfig
+from simulation.simulation import Simulation
+
+sim = Simulation(
+    Config.evolution(brain="learning", random_seed=40, max_ticks=500),
+    resource_ecology=ResourceEcologyConfig(1.0, 0.75),
+    social_learning=SocialLearningConfig("perception"),
+    physical_architecture="Q1",
+)
+sim.step()
+~~~
+
+The preregistered comparison crosses static E2 and dynamic D2 with Q0/Q1 and
+modes A/B/C. It measures actual water acquisition, founder restricted survival,
+experience reuse, residual action dependence, and capacity use. Per-seed results,
+bounded archive replay, verification receipts, and reproduction commands are
+in the [v0.8.4 report](docs/state_generalization_v084.md).
+
+All 36 primary runs reached tick 500. Q1 increased access to previously
+updated values and actual water acquisition in B and C across both ecologies
+and all three seeds. The A control reproduced Q0 behavior. Within Q1, B
+improved water acquisition over A in all three D2 seeds, with mixed results
+in E2 and mixed founder-survival effects in D2. C added no consistent
+ecological benefit over B. Greedy action sets changed on about 0.3% of Q1
+B/C decisions when evaluated with the social residual. The comparisons
+are descriptive and reflect the whole learner and ecological feedback.
+
+The regression suite passed 723 tests. Tables, fixed-experience replay and
+14 figures are saved in `analysis/state_generalization_v084/`. Case records
+and the frozen protocol are in `data/state_generalization_v084/`.
 
 ## Dynamic resource patches — v0.8.3
 
