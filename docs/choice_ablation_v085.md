@@ -59,3 +59,94 @@ incomplete directory to a fresh recovery path and rerun that seed. The
 runner refuses to overwrite it. Preregistration and gate inputs remain
 required for resumption. Completed analysis and historical data retain
 their original destinations.
+
+## Executed results
+
+All 15 primary cases reached 500 ticks with living populations. The earlier
+D2/B pilot matched the historical full fingerprints, action digest and
+statistics. Both B arms matched over 60 ticks with the probe enabled,
+probe disabled and observer disabled, and the two instrumented streams
+matched byte for byte. All 728 tests passed in 107.380 seconds.
+The historical audit matched 7,826 existing artifacts, and main stayed
+at the original commit.
+
+Per-seed water acquisition and paired differences, in water units per
+1,000 actual decisions.
+
+| Seed | A | B | B-choice-ablation | B − ablation | B − A |
+| --- | --- | --- | --- | --- | --- |
+| 80 | 47.952 | 49.372 | 48.245 | +1.127 | +1.420 |
+| 81 | 45.555 | 45.050 | 48.654 | -3.604 | -0.506 |
+| 82 | 47.398 | 51.640 | 49.555 | +2.085 | +4.242 |
+| 83 | 45.600 | 44.886 | 44.335 | +0.552 | -0.714 |
+| 84 | 52.232 | 48.061 | 51.933 | -3.872 | -4.171 |
+
+The estimates below use equal ecological seed weight. Brackets are
+descriptive Student t intervals with four degrees of freedom. All
+pairs are complete. A directional count describes this sample.
+
+| Contrast | Outcome | Mean ± sample SD | 95% interval | +/−/0 |
+| --- | --- | --- | --- | --- |
+| B - B-choice-ablation | Water / 1,000 decisions | -0.743 ± 2.791 | [-4.208, +2.722] | 3/2/0 |
+| B - B-choice-ablation | Equal-agent water / 1,000 | -0.386 ± 0.875 | [-1.473, +0.700] | 2/3/0 |
+| B - B-choice-ablation | Drink success (percentage points) | -0.449 ± 1.506 | [-2.318, +1.421] | 3/2/0 |
+| B - B-choice-ablation | Founder RMST (ticks) | -2.168 ± 22.251 | [-29.797, +25.461] | 2/3/0 |
+| B - B-choice-ablation | Founders living at 500 | +0.000 ± 3.808 | [-4.728, +4.728] | 2/3/0 |
+| B - B-choice-ablation | Population living at 500 | -3.400 ± 31.706 | [-42.769, +35.969] | 2/3/0 |
+| B - A | Water / 1,000 decisions | +0.054 ± 3.089 | [-3.781, +3.889] | 2/3/0 |
+| B - A | Equal-agent water / 1,000 | +0.618 ± 1.213 | [-0.888, +2.124] | 4/1/0 |
+| B - A | Drink success (percentage points) | -0.001 ± 1.651 | [-2.051, +2.050] | 2/3/0 |
+| B - A | Founder RMST (ticks) | -10.482 ± 10.169 | [-23.108, +2.144] | 1/4/0 |
+| B - A | Founders living at 500 | -1.000 ± 2.345 | [-3.912, +1.912] | 2/2/1 |
+| B - A | Population living at 500 | +3.000 ± 14.680 | [-15.228, +21.228] | 3/2/0 |
+
+The primary B − ablation mean was −0.743 water units per 1,000 decisions.
+Three seeds favored B. The larger negative differences in seeds 81 and 84
+pulled the mean below zero. The interval spans improvements and losses.
+The matched B − A mean was +0.054, with two positive seeds. The previously
+reported +2.473 measured B − A on seeds 40–42. The comparison to the
+same contrast in this study shows a smaller and less consistent difference.
+
+### Matched choice probe
+
+Each percentage below is averaged over seeds. The last column uses only
+exploitation decisions. Other columns use all decisions in the arm.
+
+| Arm | Probe decisions | Tie-set changes | Choice changes | Tie-set rate | Choice rate | Choice rate on exploitation |
+| --- | --- | --- | --- | --- | --- | --- |
+| B | 1231741 | 3500 | 2508 | 0.287% | 0.206% | 0.257% |
+| B-choice-ablation | 1215935 | 3377 | 2415 | 0.281% | 0.201% | 0.251% |
+
+The same-state choice change rate describes immediate action dependence.
+Training and ecology respond to every realized action. B − ablation
+therefore estimates the total effect of changing this selector. Social
+inputs continue to train both components and affect the bootstrap even
+in the ablation, and the experiment leaves the effect of information
+content unresolved.
+
+### Capacity, water and food
+
+Mean occupancy counts retained rows per living agent per tick. Evictions
+and resource quantities are means of case totals across seeds. All
+cases satisfied the 256-row limit and every recorded resource balance.
+There were zero rejected supply offers.
+
+| Arm | Base rows | Residual rows | Base evictions | Residual evictions | Water added | Water drunk | Water remaining | Food added | Food eaten | Food remaining |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | 49.89 | 0.00 | 58.4 | 0.0 | 11468.2 | 11723.4 | 344.8 | 11504.6 | 11743.2 | 361.4 |
+| B | 47.15 | 57.35 | 11466.8 | 16062.2 | 11507.6 | 11741.0 | 366.6 | 11531.0 | 11767.0 | 364.0 |
+| B-choice-ablation | 47.41 | 57.76 | 11632.6 | 16180.6 | 11505.2 | 11770.8 | 334.4 | 11530.0 | 11794.8 | 335.2 |
+
+Per-case denominators, balance totals, occupancy, population and the
+complete seed contrasts are in the three CSV outputs. The implementation
+commit and checksums are in the analysis manifest. Reproducibility and
+archive preservation receipts are saved alongside it.
+
+The primary cases used 1018.3 summed case wall seconds
+and peaked at 575 MB process RSS. The compressed
+primary streams occupy 94.3 MB.
+
+A next experiment could preregister a row-matched shuffled-input control
+to test information content if the decision warrants additional
+ecological seeds. This design would answer a different question from
+switching off the residual at action choice.
