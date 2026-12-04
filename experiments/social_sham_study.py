@@ -15,6 +15,7 @@ import sys
 import pandas as pd
 
 from agents.social_sham import ShamReference
+from config import Config
 from experiments.choice_ablation_study import head, IDENTITY_KEYS
 from experiments.dense_resource_study import settings
 from experiments.future_resource_io import digest, save_json, verify_hashes
