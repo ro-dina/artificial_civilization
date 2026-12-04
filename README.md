@@ -16,6 +16,13 @@ technology, crafting, combat, culture, and civilization are not implemented.
 Renewable food is an environmental process, not farming. Higher-level phenomena
 remain research questions; there are no scripted civilization stages or outcomes.
 
+## Social-token context control in D2
+
+The Q1/B-sham pilot replaces the positive B suffix with whole tokens drawn
+from archived short-lag transitions and preserves the current presence mask.
+The [pilot protocol](docs/social_sham_v086.md) records the donor boundary,
+qualification checks and execution commands.
+
 ## Choice ablation in D2 — v0.8.5
 
 `physical_architecture="Q1-choice-ablation"` selects the registered
