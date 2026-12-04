@@ -49,9 +49,11 @@ class Simulation:
         self.social_learning = social_learning if social_learning is not None else SocialLearningConfig()
         if not isinstance(self.social_learning, SocialLearningConfig):
             raise ValueError('social_learning must be a SocialLearningConfig')
-        if physical_architecture not in ('Q0', 'Q1'):
-            raise ValueError('physical_architecture must be Q0 or Q1')
-        if physical_architecture == 'Q1':
+        if physical_architecture not in ('Q0', 'Q1', 'Q1-choice-ablation'):
+            raise ValueError('Unknown physical architecture')
+        if physical_architecture == 'Q1-choice-ablation' and self.social_learning.mode != 'perception':
+            raise ValueError('Q1 choice ablation requires the perception mode')
+        if physical_architecture != 'Q0':
             if config.brain != 'learning' or brain_factory is not None or nuisance is not None:
                 raise ValueError('Q1 requires the built-in learning brain without nuisance features')
             if social_learning_observer is not None and not getattr(social_learning_observer, 'supports_shared_physical', False):
@@ -102,9 +104,10 @@ class Simulation:
         self.communication_observer = CommunicationObserver(config, communication_sink) if communication_sink is not None else None
         self.vocal_learning_observer = vocal_learning_observer
         if brain_factory is None:
-            if physical_architecture == 'Q1':
-                from agents.shared_learning import SharedLearningBrain
-                brain_factory = lambda rng, cfg: SharedLearningBrain(rng, cfg, self.social_learning.mode)
+            if physical_architecture != 'Q0':
+                from agents.shared_learning import ChoiceAblatedBrain, SharedLearningBrain
+                learner = ChoiceAblatedBrain if physical_architecture == 'Q1-choice-ablation' else SharedLearningBrain
+                brain_factory = lambda rng, cfg: learner(rng, cfg, self.social_learning.mode)
             elif nuisance is not None:
                 from agents.nuisance import NuisanceBrain
                 brain_factory=lambda rng,cfg:NuisanceBrain(rng,cfg,self._nuisance_source.new_channel())

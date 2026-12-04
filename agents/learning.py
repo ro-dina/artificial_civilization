@@ -243,6 +243,10 @@ class LearningBrain(PrimitiveStateEncoder):
                                          transition.reward, next_value, terminal)
         self._vocal_pending = None
 
+    def _greedy_values(self, state, values):
+        """Values used only for the exploit choice."""
+        return values
+
     def choose_action(self, human: Human, observation: Observation) -> Decision:
         if self._pending is not None and self._pending.reward is None:
             raise RuntimeError("Learning requires a completed action outcome")
@@ -263,8 +267,12 @@ class LearningBrain(PrimitiveStateEncoder):
             index = self.rng.randrange(len(self.actions))
             self.exploratory_actions += 1
         else:
-            best = max(values)
-            index = self.rng.choice([i for i, value in enumerate(values) if value == best])
+            greedy_values = self._greedy_values(state, values)
+            before_greedy = getattr(observer, 'before_greedy', None)
+            if before_greedy is not None:
+                before_greedy(state, values)
+            best = max(greedy_values)
+            index = self.rng.choice([i for i, value in enumerate(greedy_values) if value == best])
             self.exploitative_actions += 1
         self._pending = Transition(state, index, body)
         if observer is not None:

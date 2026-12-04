@@ -1,4 +1,4 @@
-# Artificial Civilization Simulation — v0.8.4
+# Artificial Civilization Simulation — v0.8.5
 
 A headless, standard-library-only artificial-life simulation for experiments in
 emergent behavior. v0.6 adds learned vocalization selection through a second,
@@ -15,6 +15,13 @@ whether they were heard. There are no communication rewards. Agriculture, econom
 technology, crafting, combat, culture, and civilization are not implemented.
 Renewable food is an environmental process, not farming. Higher-level phenomena
 remain research questions; there are no scripted civilization stages or outcomes.
+
+## Choice ablation in D2 — v0.8.5
+
+`physical_architecture="Q1-choice-ablation"` selects the registered
+perception-mode intervention. The learner keeps the Q1/B components and uses
+base values to rank exploit actions. The study compares this intervention with
+Q1/A and Q1/B in D2. See the [protocol and reproduction steps](docs/choice_ablation_v085.md).
 
 ## Physical Q state reuse — v0.8.4
 
