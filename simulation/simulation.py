@@ -38,7 +38,7 @@ class Simulation:
                  social_policy: SocialPolicyConfig | None = None, social_policy_sink=None,
                  social_learning: SocialLearningConfig | None = None, social_learning_observer=None,
                  nuisance=None,resource_ecology=None,resource_observer=None,dynamic_resource=None,
-                 physical_architecture: str = 'Q0') -> None:
+                 physical_architecture: str = 'Q0', social_sham=None) -> None:
         self.config = config
         from config import ResourceEcologyConfig
         self.resource_ecology=resource_ecology if resource_ecology is not None else ResourceEcologyConfig()
@@ -49,13 +49,21 @@ class Simulation:
         self.social_learning = social_learning if social_learning is not None else SocialLearningConfig()
         if not isinstance(self.social_learning, SocialLearningConfig):
             raise ValueError('social_learning must be a SocialLearningConfig')
-        if physical_architecture not in ('Q0', 'Q1'):
-            raise ValueError('physical_architecture must be Q0 or Q1')
-        if physical_architecture == 'Q1':
+        if physical_architecture not in ('Q0', 'Q1', 'Q1-choice-ablation'):
+            raise ValueError('Unknown physical architecture')
+        if physical_architecture == 'Q1-choice-ablation' and self.social_learning.mode != 'perception':
+            raise ValueError('Q1 choice ablation requires the perception mode')
+        if physical_architecture != 'Q0':
             if config.brain != 'learning' or brain_factory is not None or nuisance is not None:
                 raise ValueError('Q1 requires the built-in learning brain without nuisance features')
             if social_learning_observer is not None and not getattr(social_learning_observer, 'supports_shared_physical', False):
                 raise ValueError('Q1 requires a component-aware physical observer')
+        if social_sham is not None:
+            from agents.social_sham import ShamLearningBrain, ShamReference
+            if not isinstance(social_sham, ShamReference):
+                raise ValueError('social_sham must be a validated ShamReference')
+            if physical_architecture != 'Q1' or self.social_learning.mode != 'perception':
+                raise ValueError('Social sham requires Q1 with perception mode')
         self.nuisance=nuisance
         if nuisance is not None:
             from agents.nuisance import NuisanceConfig,NuisanceSource
@@ -102,9 +110,16 @@ class Simulation:
         self.communication_observer = CommunicationObserver(config, communication_sink) if communication_sink is not None else None
         self.vocal_learning_observer = vocal_learning_observer
         if brain_factory is None:
-            if physical_architecture == 'Q1':
-                from agents.shared_learning import SharedLearningBrain
-                brain_factory = lambda rng, cfg: SharedLearningBrain(rng, cfg, self.social_learning.mode)
+            if social_sham is not None:
+                # Factory invocations are in deterministic agent creation order,
+                # including births. The stream ID never enters a Q key.
+                from itertools import count
+                sham_streams = count()
+                brain_factory = lambda rng, cfg: ShamLearningBrain(rng, cfg, social_sham, next(sham_streams))
+            elif physical_architecture != 'Q0':
+                from agents.shared_learning import ChoiceAblatedBrain, SharedLearningBrain
+                learner = ChoiceAblatedBrain if physical_architecture == 'Q1-choice-ablation' else SharedLearningBrain
+                brain_factory = lambda rng, cfg: learner(rng, cfg, self.social_learning.mode)
             elif nuisance is not None:
                 from agents.nuisance import NuisanceBrain
                 brain_factory=lambda rng,cfg:NuisanceBrain(rng,cfg,self._nuisance_source.new_channel())
@@ -191,7 +206,7 @@ class Simulation:
         social_policy: SocialPolicyConfig | None = None, social_policy_sink=None,
         social_learning: SocialLearningConfig | None = None, social_learning_observer=None,
         nuisance=None,resource_ecology=None,resource_observer=None,dynamic_resource=None,
-        physical_architecture: str = 'Q0',
+        physical_architecture: str = 'Q0', social_sham=None,
     ) -> Simulation:
         settings = config if config is not None else Config()
         if seed is not None:
@@ -203,7 +218,7 @@ class Simulation:
                    social_policy=social_policy, social_policy_sink=social_policy_sink,
                    social_learning=social_learning,social_learning_observer=social_learning_observer,nuisance=nuisance,
                    resource_ecology=resource_ecology,resource_observer=resource_observer,dynamic_resource=dynamic_resource,
-                   physical_architecture=physical_architecture)
+                   physical_architecture=physical_architecture, social_sham=social_sham)
 
     def _new_human(self, **state):
         if self.social_config.social_memory_enabled and self.social_policy is not None and not self.social_policy.legacy:

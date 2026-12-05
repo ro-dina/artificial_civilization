@@ -1,0 +1,24 @@
+{
+  "version": "0.8.6-pilot",
+  "ecology": "Original D2, interval 50, schedule horizon 500",
+  "primary_future_estimand": "Within-seed Q1/B minus Q1/B-sham actual water units per 1000 eligible decisions, equal weight across independent seeds. Includes terminal decisions and excludes newborns that did not act. Preserve paired values, mean, SD and descriptive uncertainty; survival is founder RMST through 500, with realized behavior and resource feedback reported separately.",
+  "hypothesis": "If the original B token's alignment with current context is ecologically useful beyond the observed presence mask and similar token dynamics, original B will acquire water at a higher rate than B-sham. The comparison retains social presence and a categorical input.",
+  "arms": ["B", "B-sham"],
+  "donors": {"seeds": [80, 81, 82, 83, 84], "ticks": 120, "arm": "B", "source": "Completed v085 D2 decision CSVs from bc83d67 worktree"},
+  "surrogate": "Frozen pooled empirical counts. Preserve actual token0 mask exactly. Sample entire positive token at episode start or conditional on the previous emitted sham positive token. No target calendar, ID, X, location, resources, action or outcome is used as a matching stratum. Dedicated per-agent RNG. Real B follows the same existing Q1 decision and TD path.",
+  "technical_gate": {"seed": 89, "ticks": 60, "archive_seed": 45, "archive_ticks": 100},
+  "pilot": {"seeds": [90, 91], "ticks": 120},
+  "checks_per_pilot_seed": {
+    "mask_mismatches": 0,
+    "input_records_fraction": 1.0,
+    "positive_support": "Each token seen at least 20 times in the true stream in the sham arm must appear in its sham input.",
+    "max_positive_frequency_tv": 0.10,
+    "max_positive_lag1_agreement_gap": 0.08,
+    "max_positive_joint_transition_tv": 0.16,
+    "max_base_and_residual_occupancy_relative_gap": 0.15,
+    "max_eviction_rate_gap_per_1000": 5.0,
+    "context": "On the same B-sham trajectory and positive-mask decisions, corrected mutual information between actual B and visible-water direction must be >= 0.004 bits. Require used-token corrected MI <= 0.5 of actual-token corrected MI. Use min sample 5000. Correct plug-in MI by (occupied token levels minus 1)*(occupied context levels minus 1)/(2*n*ln(2)), clipped at 0. Missing or weak true cue is inconclusive and fails qualification. Report current-cell water availability as a separate descriptive context.",
+    "qualification": "Both seeds pass every check. Also report ordinary B vs sham arm presence rate, token support, frequencies, lag/joint, occupancy, capacity, eviction and empirical (X,token) coverage. Matching thresholds for token statistics compare true vs used on the same sham trajectory; occupancy/evictions compare arms within seed."
+  },
+  "stop": "Run technical validation and only four 120-tick pilot cases. Gate on manipulation, not ecological outcome. Hold comparative water acquisition and survival results out of the pilot summary. No 500-tick main run."
+}

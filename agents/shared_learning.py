@@ -89,3 +89,11 @@ class SharedLearningBrain(SocialLearningBrain):
             observer.physical_td(error)
             observer.updated(transition.state, index, old_value, new_value, terminal)
         self._pending = None
+
+
+class ChoiceAblatedBrain(SharedLearningBrain):
+    """Keep both Q1 components except when ranking actions for exploitation."""
+
+    def _greedy_values(self, state, values):
+        base_key, _ = self.components(state)
+        return self._values[base_key]

@@ -1,0 +1,20 @@
+{
+  "version": "0.8.5",
+  "ecology": "D2, original v0.8.3 schedule with interval 50, horizon 500",
+  "ticks": 500,
+  "primary_seeds": [80, 81, 82, 83, 84],
+  "gate_seed": 85,
+  "gate_ticks": 60,
+  "arms": {
+    "A": "Q1 with X only",
+    "B": "Q1 with the existing B suffix, combined greedy values",
+    "B-choice-ablation": "Same Q1 B encoding, rows, capacity, update split and combined bootstrap. Base-only greedy values when exploiting."
+  },
+  "primary": "B minus B-choice-ablation, actual consumed water units per 1,000 actual decisions. Terminal turns included, birth-tick newborns excluded.",
+  "reference": "B minus A, compared descriptively to the v0.8.4 D2 mean +2.473 water per 1,000 decisions on seeds 40–42.",
+  "secondary": "Equal-agent water per 1,000 decisions, successful drink attempts as a percent of attempts, founder RMST through 500, founder and total survivors, occupancy and evictions, food/water consumption, renewal and stocks.",
+  "analysis": "Pair by seed and weight seeds equally. Report raw differences, mean, sample SD, min, max, signs and a descriptive Student t 95% interval for complete n=5 pairs (critical value 2.7764451051977987). No hypothesis-test gate or effect threshold. Report missing and extinct cases.",
+  "probe": "Greedy tie sets on every decision after pending TD update and both Q1 allocations. On exploitation, reuse the same physical RNG state immediately before live choice for hypothetical combined and base-only choices. On exploration both choose the same random action. Offline choice comparison within each arm; primary mechanism summary on B trajectory.",
+  "gate": "Run full suite and short observed cases in each arm; B and ablation repeat with probe disabled and with observer off. Require exact RNG/state/action/statistics and supply balance. Also match archived v0.8.4 D2 Q1/B pilot seed 45 at tick 100.",
+  "stop": "15 registered primary cases, no other ecology or shuffle arm. Compare the implemented choice intervention, whose downstream policy, Q history, resource state and RNG calls can diverge."
+}
